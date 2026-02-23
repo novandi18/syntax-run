@@ -269,36 +269,29 @@ function createTypingStore(sourceCode: string, duration: number) {
 // ─── React Hook ─────────────────────────────────────
 export function useTypingTest(sourceCode: string, duration: number) {
   const storeRef = useRef<ReturnType<typeof createTypingStore> | null>(null);
-  const codeRef = useRef(sourceCode);
-  const durationRef = useRef(duration);
 
-  // Create store lazily
-  if (!storeRef.current) {
+  // Create store lazily — uses `== null` pattern accepted by react-hooks/refs
+  if (storeRef.current == null) {
     storeRef.current = createTypingStore(sourceCode, duration);
-    codeRef.current = sourceCode;
-    durationRef.current = duration;
   }
+
+  // Capture a stable reference for hooks below
+  const store = storeRef.current;
 
   // Reset when code or duration changes — must be in an effect
   // to avoid calling setState (via notify) during render.
   useEffect(() => {
-    if (
-      codeRef.current !== sourceCode ||
-      durationRef.current !== duration
-    ) {
-      codeRef.current = sourceCode;
-      durationRef.current = duration;
-      storeRef.current!.reset(sourceCode, duration);
-    }
+    store.reset(sourceCode, duration);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sourceCode, duration]);
 
-  const store = storeRef.current;
-
-  const state = useSyncExternalStore(
-    store.subscribe,
-    store.getSnapshot,
-    store.getSnapshot
+  const subscribe = useCallback(
+    (listener: () => void) => store.subscribe(listener),
+    [store]
   );
+  const getSnapshot = useCallback(() => store.getSnapshot(), [store]);
+
+  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   const handleKey = useCallback(
     (key: string) => {

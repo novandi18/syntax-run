@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   useCallback,
+  useMemo,
   memo,
 } from "react";
 import { motion } from "framer-motion";
@@ -103,10 +104,9 @@ const TypingArea = memo(function TypingArea({
   );
 
   // Build a color map: charIndex → shiki color
-  const colorMap = useRef<string[]>([]);
-  useEffect(() => {
-    if (tokens.length === 0) return;
+  const colorMap = useMemo(() => {
     const map: string[] = new Array(code.length).fill("#d4d4d4");
+    if (tokens.length === 0) return map;
     for (const token of tokens) {
       for (let i = 0; i < token.content.length; i++) {
         const idx = token.offset + i;
@@ -115,7 +115,7 @@ const TypingArea = memo(function TypingArea({
         }
       }
     }
-    colorMap.current = map;
+    return map;
   }, [tokens, code]);
 
   return (
@@ -161,7 +161,7 @@ const TypingArea = memo(function TypingArea({
             <pre className="pointer-events-none whitespace-pre" aria-hidden="true">
               <code>
                 {chars.map((ch, i) => {
-                  const color = colorMap.current[i] || "#d4d4d4";
+                  const color = colorMap[i] || "#d4d4d4";
                   const isNewline = ch.char === "\n";
 
                   return (
@@ -185,7 +185,7 @@ const TypingArea = memo(function TypingArea({
             <pre className="pointer-events-none absolute inset-0 whitespace-pre">
               <code>
                 {chars.map((ch, i) => {
-                  const color = colorMap.current[i] || "#d4d4d4";
+                  const color = colorMap[i] || "#d4d4d4";
                   const isNewline = ch.char === "\n";
                   const isCurrent = i === cursor;
 

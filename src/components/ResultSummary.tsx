@@ -25,10 +25,8 @@ interface ResultSummaryProps {
   wpm: number;
   rawWpm: number;
   accuracy: number;
-  errors: number;
   correct: number;
   totalKeystrokes: number;
-  duration: number;
   wpmHistory: WpmSnapshot[];
   onRestart: () => void;
 }
@@ -37,10 +35,8 @@ const ResultSummary = memo(function ResultSummary({
   wpm,
   rawWpm,
   accuracy,
-  errors,
   correct,
   totalKeystrokes,
-  duration,
   wpmHistory,
   onRestart,
 }: ResultSummaryProps) {

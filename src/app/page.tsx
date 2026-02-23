@@ -30,7 +30,6 @@ export default function Home() {
     accuracy,
     timeLeft,
     status,
-    errors,
     correct,
     totalKeystrokes,
     wpmHistory,
@@ -106,10 +105,8 @@ export default function Home() {
                   wpm={wpm}
                   rawWpm={rawWpm}
                   accuracy={accuracy}
-                  errors={errors}
                   correct={correct}
                   totalKeystrokes={totalKeystrokes}
-                  duration={duration}
                   wpmHistory={wpmHistory}
                   onRestart={handleReset}
                 />
